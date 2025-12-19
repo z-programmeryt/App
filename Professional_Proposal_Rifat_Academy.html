@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রজেক্ট প্রপোজাল - রিফাত একাডেমি</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Remix Icon -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- Google Fonts (Noto Sans Bengali) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F172A', // Slate 900
+                        accent: '#2563EB', // Royal Blue
+                        secondary: '#64748B', // Slate 500
+                        bgLight: '#F8FAFC', // Slate 50
+                        whatsapp: '#25D366', // WhatsApp Green
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans Bengali', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Noto Sans Bengali', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            height: 300px; 
+        } 
+        
+        .nav-active {
+            background-color: #EFF6FF;
+            color: #2563EB;
+            border-right: 4px solid #2563EB;
+            font-weight: 600;
+        }
+
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; opacity: 0; transform: translateY(10px); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        /* Mobile Sidebar Transition */
+        .sidebar-transition {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Timeline Line */
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 20px;
+            width: 2px;
+            background: #E2E8F0;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="bg-bgLight text-slate-800 h-screen overflow-hidden flex font-sans relative">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 hidden md:hidden transition-opacity opacity-0"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 w-72 bg-white shadow-2xl md:shadow-xl z-40 transform -translate-x-full md:translate-x-0 sidebar-transition flex flex-col justify-between h-full border-r border-slate-100 shrink-0">
+        <div class="overflow-y-auto">
+            <!-- Brand Header -->
+            <div class="p-6 border-b border-slate-100 bg-white sticky top-0 z-10">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-accent text-white rounded-lg flex items-center justify-center text-xl font-bold shadow-lg shadow-blue-200">
+                            <i class="ri-code-box-line"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-slate-800 leading-tight">রিফাত একাডেমি</h1>
+                            <p class="text-xs text-slate-500 font-medium tracking-wide">অ্যাপ প্রপোজাল</p>
+                        </div>
+                    </div>
+                    <!-- Close Button Mobile -->
+                    <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-slate-600">
+                        <i class="ri-close-line text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="mt-4 flex flex-col gap-1 px-3 pb-20 md:pb-0" id="nav-container">
+                <!-- Injected via JS -->
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="p-4 bg-slate-50 border-t border-slate-100 mt-auto">
+            <div class="flex items-center gap-3 mb-3 bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                <div class="relative w-10 h-10 flex-shrink-0">
+                    <!-- Updated Developer Icon: Man with Laptop representation using Avatar + Icon -->
+                    <img src="https://lh3.googleusercontent.com/a/ACg8ocK4LT84QFlfr4tX96JPv7QYpYJxrWmsmETrrpYxOxIywjF_vqMk=s288-c-no" alt="Professional Software Developer" class="w-10 h-10 rounded-full border border-slate-200 bg-blue-50">
+                    <div class="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-sm">
+                        
+                    </div>
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-sm font-bold text-slate-700 truncate">ডেভেলপার</p>
+                    <p class="text-[11px] text-slate-500 font-mono truncate">01991642605</p>
+                </div>
+            </div>
+            <button onclick="window.print()" class="w-full flex items-center justify-center gap-2 bg-slate-800 text-white py-2.5 rounded-lg text-sm hover:bg-slate-700 transition-colors shadow-lg shadow-slate-200 active:scale-95 transform duration-100">
+                <i class="ri-printer-line"></i> সেভ / প্রিন্ট করুন
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative bg-[#F8FAFC] w-full" id="main-content">
+        <!-- Sticky Top Bar for Mobile -->
+        <div class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex justify-between items-center md:hidden shadow-sm">
+            <button onclick="toggleSidebar()" class="p-2 -ml-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                <i class="ri-menu-2-line text-xl"></i>
+            </button>
+            <span class="font-bold text-slate-700 text-sm">ড্যাশবোর্ড</span>
+            <div class="flex items-center gap-2">
+                <a href="tel:01991642605" class="w-8 h-8 flex items-center justify-center bg-blue-50 text-blue-600 rounded-full">
+                    <i class="ri-phone-fill"></i>
+                </a>
+                <span class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded-full font-bold border border-green-200">অ্যাক্টিভ</span>
+            </div>
+        </div>
+
+        <div class="p-4 md:p-8 lg:p-10 max-w-6xl mx-auto pb-24 md:pb-12">
+            <!-- Dynamic Content injected here -->
+            <div id="content-area"></div>
+        </div>
+    </main>
+
+    <!-- Floating WhatsApp Button -->
+    <div class="fixed bottom-6 right-6 z-30 group">
+        <!-- Tooltip -->
+        <div class="absolute bottom-full right-0 mb-2 w-max bg-black text-white text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            সরাসরি WhatsApp করুন
+        </div>
+        <a href="https://api.whatsapp.com/message/UFG5LEN7H4XKK1?autoload=1&app_absent=0" target="_blank" class="bg-whatsapp text-white w-14 h-14 rounded-full shadow-xl shadow-green-500/40 flex items-center justify-center hover:scale-110 transition-transform animate-bounce">
+            <i class="ri-whatsapp-line text-3xl"></i>
+        </a>
+    </div>
+
+    <script>
+        // --- DATA STORE ---
+        const proposalData = {
+            clientName: "স্যার",
+            
+            navItems: [
+                { id: 'overview', label: 'ওভারভিউ', icon: 'ri-dashboard-line', subtitle: 'প্রজেক্টের মূল কথা' },
+                { id: 'tech', label: 'টেকনোলজি', icon: 'ri-stack-line', subtitle: 'Android & iOS Ready' },
+                { id: 'timeline', label: 'সময়সীমা', icon: 'ri-time-line', subtitle: '১৫ দিনের প্ল্যান' },
+                { id: 'budget', label: 'বাজেট', icon: 'ri-wallet-3-line', subtitle: 'স্পেশাল ডিসকাউন্ট' },
+                { id: 'why_me', label: 'কেন আমি?', icon: 'ri-shake-hands-line', subtitle: 'আমার প্রতিশ্রুতি' },
+                { id: 'contact', label: 'যোগাযোগ', icon: 'ri-phone-line', subtitle: 'কল বা মেসেজ' }
+            ],
+
+            timeline: [
+                { day: "Day 01-03", title: "UI ডিজাইন & প্রোটোটাইপ", desc: "শুধুমাত্র মুখের কথায় না, আমি আপনাকে আগে অ্যাপের ডিজাইন করে দেখাবো। অ্যাপটি দেখতে কেমন হবে, কালার কম্বিনেশন কেমন হবে—সব ফাইনাল করবো এই ধাপে।", icon: "ri-pencil-ruler-2-line", active: true },
+                { day: "Day 04-10", title: "কোর ডেভেলপমেন্ট (Android)", desc: "ডিজাইন পাস হলেই আমি কোডিং শুরু করবো। ওয়েবসাইটকে অ্যাপের ভেতরে ইন্টিগ্রেট করা, লোডিং স্পিড অপটিমাইজ করা এবং নেভিগেশন বার সেটআপ করা হবে।", icon: "ri-android-line", active: false },
+                { day: "Day 11-13", title: "টেস্টিং & বাগ ফিক্সিং", desc: "বিভিন্ন মোবাইলে অ্যাপটি চালিয়ে দেখবো। কোথাও কোনো ক্র্যাশ করছে কিনা বা স্লো কাজ করছে কিনা, তা ফিক্স করবো।", icon: "ri-bug-line", active: false },
+                { day: "Day 14-15", title: "ফাইনাল ডেলিভারি", desc: "প্লে-স্টোরে আপলোডের জন্য ফাইল (AAB/APK) রেডি করে আপনার হাতে বুঝিয়ে দেবো।", icon: "ri-rocket-line", active: false }
+            ]
+        };
+
+        // --- STATE ---
+        let currentTab = 'overview';
+        let isSidebarOpen = false;
+        let chartInstance = null;
+
+        // --- DOM ELEMENTS ---
+        const navContainer = document.getElementById('nav-container');
+        const contentArea = document.getElementById('content-area');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            renderNav();
+            switchTab('overview');
+        };
+
+        // --- UI FUNCTIONS ---
+
+        function toggleSidebar() {
+            isSidebarOpen = !isSidebarOpen;
+            if (isSidebarOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            renderNav();
+            
+            // Render Content
+            let contentHTML = '';
+            switch(tabId) {
+                case 'overview': contentHTML = renderOverview(); break;
+                case 'tech': contentHTML = renderTech(); break;
+                case 'timeline': contentHTML = renderTimeline(); break;
+                case 'budget': contentHTML = renderBudget(); break;
+                case 'why_me': contentHTML = renderWhyMe(); break;
+                case 'contact': contentHTML = renderContact(); break;
+                default: contentHTML = renderOverview();
+            }
+            contentArea.innerHTML = contentHTML;
+
+            // Initialize Chart if on budget tab
+            if (tabId === 'budget') {
+                setTimeout(initChart, 100);
+            }
+
+            // Close sidebar on mobile
+            if (window.innerWidth < 768) {
+                isSidebarOpen = false;
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function renderNav() {
+            navContainer.innerHTML = proposalData.navItems.map(item => `
+                <button 
+                    onclick="switchTab('${item.id}')"
+                    class="group flex items-center gap-4 px-4 py-3 rounded-lg transition-all w-full text-left relative overflow-hidden ${currentTab === item.id ? 'nav-active bg-blue-50' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'}"
+                >
+                    <div class="text-xl ${currentTab === item.id ? 'text-accent' : 'text-slate-400 group-hover:text-slate-600'}">
+                        <i class="${item.icon}"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold leading-none mb-1">${item.label}</p>
+                        <p class="text-[10px] opacity-70 leading-none">${item.subtitle}</p>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        // --- CONTENT RENDERERS ---
+
+        function renderOverview() {
+            return `
+                <div class="fade-in space-y-6">
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 md:p-8 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden">
+                        <i class="ri-double-quotes-r absolute top-4 right-6 text-4xl md:text-6xl text-white opacity-10"></i>
+                        <h2 class="text-2xl md:text-3xl font-bold mb-4 leading-tight">আসসালামু আলাইকুম ${proposalData.clientName},</h2>
+                        
+                        <div class="bg-white/10 backdrop-blur-sm p-4 rounded-lg border border-white/10 mb-4">
+                            <p class="text-blue-50 text-base md:text-lg leading-relaxed font-medium">
+                                "আমি আপনাদের একাডেমির একজন প্রাক্তন SSC ব্যাচের ছাত্র। আপনাদের কোর্সগুলো করে আমি ব্যক্তিগতভাবে অনেক উপকৃত হয়েছি এবং আলহামদুলিল্লাহ ভালো রেজাল্টও করেছিলাম।"
+                            </p>
+                        </div>
+
+                        <p class="text-blue-100 text-sm md:text-base leading-relaxed max-w-2xl opacity-90">
+                            সেই কৃতজ্ঞতা এবং শ্রদ্ধাবোধ থেকেই আমি চাই আপনাদের প্রতিষ্ঠানের অ্যাপটি আমি নিজ হাতে, সর্বোচ্চ যত্ন নিয়ে তৈরি করে দেই। এটি আমার জন্য শুধু একটি কাজ নয়, বরং নিজের প্রতিষ্ঠানের জন্য কিছু করার সুযোগ।
+                        </p>
+
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <span class="px-3 py-1.5 bg-white/20 backdrop-blur rounded-lg text-xs md:text-sm font-medium border border-white/10 flex items-center gap-1">
+                                <i class="ri-user-heart-line"></i> প্রাক্তন ছাত্র
+                            </span>
+                            <span class="px-3 py-1.5 bg-white/20 backdrop-blur rounded-lg text-xs md:text-sm font-medium border border-white/10 flex items-center gap-1">
+                                <i class="ri-hand-heart-line"></i> ১০০% ডেডিকেশন
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-4 md:gap-6">
+                        <div class="bg-white p-5 md:p-6 rounded-xl shadow-sm border border-slate-100 hover:border-blue-200 transition-colors group">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-lg md:text-xl mb-4 group-hover:scale-110 transition-transform">
+                                <i class="ri-focus-3-line"></i>
+                            </div>
+                            <h3 class="text-base md:text-lg font-bold text-slate-800 mb-2">আপনার লক্ষ্য</h3>
+                            <p class="text-slate-500 text-xs md:text-sm leading-relaxed">
+                                শিক্ষার্থীদের জন্য একটি সহজ প্ল্যাটফর্ম তৈরি করা, যেখানে তারা ঝামেলা ছাড়াই কোর্সে এক্সেস পাবে।
+                            </p>
+                        </div>
+                        
+                        <div class="bg-white p-5 md:p-6 rounded-xl shadow-sm border border-slate-100 hover:border-blue-200 transition-colors group">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-lg md:text-xl mb-4 group-hover:scale-110 transition-transform">
+                                <i class="ri-shield-check-line"></i>
+                            </div>
+                            <h3 class="text-base md:text-lg font-bold text-slate-800 mb-2">আমার গ্যারান্টি</h3>
+                            <p class="text-slate-500 text-xs md:text-sm leading-relaxed">
+                                ১৫ দিনের মধ্যে ডেলিভারি। প্রাক্তন ছাত্র হিসেবে আমি কথা দিচ্ছি, কাজে সর্বোচ্চ মান বজায় রাখবো।
+                            </p>
+                        </div>
+
+                        <div class="bg-white p-5 md:p-6 rounded-xl shadow-sm border border-slate-100 hover:border-blue-200 transition-colors group">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-green-50 text-green-600 rounded-full flex items-center justify-center text-lg md:text-xl mb-4 group-hover:scale-110 transition-transform">
+                                <i class="ri-smartphone-line"></i>
+                            </div>
+                            <h3 class="text-base md:text-lg font-bold text-slate-800 mb-2">ফাইনাল প্রোডাক্ট</h3>
+                            <p class="text-slate-500 text-xs md:text-sm leading-relaxed">
+                                একটি আধুনিক Android অ্যাপ (ভবিষ্যতে চাইলেই iOS-এও ব্যবহার করা যাবে)।
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg flex items-start gap-3">
+                        <i class="ri-information-fill text-yellow-600 mt-0.5 text-lg"></i>
+                        <div>
+                            <h4 class="text-sm font-bold text-yellow-800">নেক্সট স্টেপ:</h4>
+                            <p class="text-xs md:text-sm text-yellow-700 mt-1">আপনি রাজি থাকলে আমি সোমবারের মধ্যেই অ্যাপের হোমপেজের একটি ডেমো ডিজাইন আপনাকে সাবমিট করবো।</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTech() {
+            return `
+                <div class="fade-in max-w-4xl">
+                    <div class="mb-6 md:mb-8">
+                        <h2 class="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="ri-code-s-slash-line text-accent"></i> টেকনিক্যাল স্ট্র্যাটেজি
+                        </h2>
+                        <p class="text-sm md:text-base text-slate-500 mt-2">কেন আমি Flutter (Google Technology) ব্যবহার করার পরামর্শ দিচ্ছি?</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-4 md:gap-6">
+                        <div class="bg-white rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                            <div class="h-1.5 bg-blue-500"></div>
+                            <div class="p-5 md:p-6">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h3 class="font-bold text-base md:text-lg text-slate-800">Android & iOS Ready</h3>
+                                    <i class="ri-smartphone-line text-xl md:text-2xl text-green-500"></i>
+                                </div>
+                                <p class="text-slate-600 text-xs md:text-sm">
+                                    আপাতত আমরা Android অ্যাপ দিচ্ছি। কিন্তু আমি কোড এমনভাবে করবো যাতে ভবিষ্যতে আপনারা চাইলে কোনো অতিরিক্ত খরচ ছাড়াই iOS অ্যাপ বের করতে পারেন।
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                            <div class="h-1.5 bg-indigo-500"></div>
+                            <div class="p-5 md:p-6">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h3 class="font-bold text-base md:text-lg text-slate-800">হাই পারফরম্যান্স</h3>
+                                    <i class="ri-speed-mini-fill text-xl md:text-2xl text-indigo-500"></i>
+                                </div>
+                                <p class="text-slate-600 text-xs md:text-sm">
+                                    সাধারণ ওয়েবভিউ অ্যাপ স্লো হয় এবং আটকে যায়। কিন্তু Flutter অ্যাপ নেটিভ অ্যাপের মতোই স্মুথ কাজ করে। ইউজার বুঝতেই পারবে না এটি হাইব্রিড।
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                            <div class="h-1.5 bg-purple-500"></div>
+                            <div class="p-5 md:p-6">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h3 class="font-bold text-base md:text-lg text-slate-800">ফিউচার রেডি</h3>
+                                    <i class="ri-arrow-up-circle-line text-xl md:text-2xl text-purple-500"></i>
+                                </div>
+                                <p class="text-slate-600 text-xs md:text-sm">
+                                    ভবিষ্যতে যদি অ্যাপে নতুন কোনো ফিচার (যেমন: লাইভ ক্লাস, পুশ নোটিফিকেশন) অ্যাড করতে চান, তবে Flutter এ সেটা খুব সহজেই করা যাবে।
+                                </p>
+                            </div>
+                        </div>
+
+                         <div class="bg-slate-800 rounded-xl overflow-hidden shadow-sm text-white p-6 flex flex-col justify-center items-center text-center">
+                            <i class="ri-flutter-fill text-4xl text-blue-400 mb-3"></i>
+                            <h3 class="font-bold text-lg">Google's Flutter</h3>
+                            <p class="text-slate-400 text-xs mt-1">World's #1 Cross-platform Framework</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTimeline() {
+            return `
+                <div class="fade-in max-w-3xl mx-auto">
+                    <div class="text-center mb-8 md:mb-10">
+                        <h2 class="text-xl md:text-2xl font-bold text-slate-800">১৫ দিনের অ্যাকশন প্ল্যান</h2>
+                        <p class="text-sm md:text-base text-slate-500 mt-1">প্রতিটি দিনের হিসাব নিচে দেওয়া হলো</p>
+                    </div>
+
+                    <div class="relative timeline-line space-y-6 md:space-y-8 pl-0 md:pl-4">
+                        ${proposalData.timeline.map((item, index) => `
+                            <div class="relative pl-10 md:pl-16 group">
+                                <!-- Dot -->
+                                <div class="absolute left-[11px] top-1 w-5 h-5 bg-white border-4 ${index === 0 ? 'border-blue-600' : 'border-slate-300'} rounded-full z-10 group-hover:border-blue-400 transition-colors shadow-sm"></div>
+                                
+                                <div class="bg-white p-4 md:p-5 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all hover:border-blue-200 md:hover:translate-x-1">
+                                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded text-[10px] md:text-xs font-bold uppercase tracking-wider">${item.day}</span>
+                                            <i class="${item.icon} text-slate-400 text-sm"></i>
+                                        </div>
+                                    </div>
+                                    <h3 class="text-base md:text-lg font-bold text-slate-800 mb-1 md:mb-2">${item.title}</h3>
+                                    <p class="text-slate-600 text-xs md:text-sm leading-relaxed">${item.desc}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="mt-8 text-center bg-green-50 text-green-800 p-4 rounded-lg text-xs md:text-sm font-medium border border-green-100 mx-4 md:mx-0">
+                        <i class="ri-check-double-line align-bottom text-base mr-1"></i>
+                        ১৫তম দিনে আপনি অ্যাপের সম্পূর্ণ মালিকানা বুঝে পাবেন।
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBudget() {
+            return `
+                <div class="fade-in max-w-5xl">
+                    <div class="mb-6 md:mb-8 flex flex-col md:flex-row justify-between md:items-end gap-4 border-b border-slate-200 pb-4 md:pb-6">
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-bold text-slate-800">বাজেট ব্রেকডাউন</h2>
+                            <p class="text-sm text-slate-500">প্রাক্তন ছাত্র হিসেবে বিশেষ ছাড়</p>
+                        </div>
+                        <div class="text-left md:text-right bg-blue-50 md:bg-transparent p-3 md:p-0 rounded-lg">
+                            <p class="text-xs text-slate-500">মার্কেট প্রাইস ২৫,০০০+</p>
+                            <div class="flex items-baseline gap-2 md:justify-end">
+                                <span class="text-sm text-slate-400 line-through">২৫,০০০ টাকা</span>
+                                <span class="text-2xl md:text-3xl font-bold text-accent">১৪,৫০০ টাকা</span>
+                            </div>
+                            <span class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold">স্টুডেন্ট ডিসকাউন্ট অ্যাপ্লাইড</span>
+                        </div>
+                    </div>
+
+                    <div class="grid lg:grid-cols-2 gap-6 md:gap-8 mb-8">
+                        <!-- Chart Card -->
+                        <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-slate-100">
+                            <h4 class="text-xs md:text-sm font-bold text-slate-600 mb-4 md:mb-6 uppercase tracking-wider">খরচ তুলনা (মার্কেট vs আমার অফার)</h4>
+                            <div class="chart-container h-[250px] md:h-[300px]">
+                                <canvas id="costChart"></canvas>
+                            </div>
+                            <p class="text-center text-[10px] md:text-xs text-slate-400 mt-4">আমি আপনাদের ছাত্র ছিলাম, তাই এই প্রফিট মার্জিন কমিয়ে সর্বনিম্ন প্রাইস অফার করছি।</p>
+                        </div>
+
+                        <!-- External Costs -->
+                        <div class="space-y-4 md:space-y-6">
+                            <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-slate-100">
+                                <h4 class="text-xs md:text-sm font-bold text-slate-600 mb-4 uppercase tracking-wider flex items-center gap-2">
+                                    <i class="ri-external-link-line"></i> এক্সট্রা খরচ (ক্লায়েন্ট পে করবে)
+                                </h4>
+                                <ul class="space-y-3 md:space-y-4">
+                                    <li class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                                        <div class="flex items-center gap-3">
+                                            <i class="ri-google-play-fill text-green-600 text-lg md:text-xl"></i>
+                                            <div>
+                                                <p class="font-bold text-slate-800 text-xs md:text-sm">Play Console</p>
+                                                <p class="text-[10px] text-slate-500">Google কে একবার দিতে হয় (Lifetime)</p>
+                                            </div>
+                                        </div>
+                                        <span class="font-mono font-bold text-slate-700 text-sm">$25</span>
+                                    </li>
+                                    <li class="flex items-center justify-between p-3 bg-slate-50 rounded-lg opacity-60">
+                                        <div class="flex items-center gap-3">
+                                            <i class="ri-apple-fill text-black text-lg md:text-xl"></i>
+                                            <div>
+                                                <p class="font-bold text-slate-800 text-xs md:text-sm">App Store (Optional)</p>
+                                                <p class="text-[10px] text-slate-500">যদি ভবিষ্যতে iOS অ্যাপ লাগে (Yearly)</p>
+                                            </div>
+                                        </div>
+                                        <span class="font-mono font-bold text-slate-700 text-sm">$99</span>
+                                    </li>
+                                </ul>
+                                <p class="text-[10px] md:text-xs text-red-400 mt-3 flex items-start gap-1">
+                                    <i class="ri-alert-line mt-0.5"></i>
+                                    নোট: প্লে-স্টোর অ্যাকাউন্ট কেনার জন্য ডুয়েল কারেন্সি কার্ড লাগবে। আপনার কার্ড না থাকলে আমি সহায়তা করতে পারবো।
+                                </p>
+                            </div>
+
+                            <div class="bg-blue-600 p-5 md:p-6 rounded-xl shadow-lg text-white">
+                                <h4 class="font-bold text-base md:text-lg mb-2">🎁 বোনাস (শুধুমাত্র আপনাদের জন্য)</h4>
+                                <ul class="space-y-2 text-xs md:text-sm text-blue-100">
+                                    <li class="flex items-center gap-2"><i class="ri-check-line"></i> ১ মাসের ফ্রি টেকনিক্যাল সাপোর্ট</li>
+                                    <li class="flex items-center gap-2"><i class="ri-check-line"></i> সোর্স কোড হ্যান্ডওভার</li>
+                                    <li class="flex items-center gap-2"><i class="ri-check-line"></i> অ্যাপ মেইনটেইনেন্স ট্রেইনিং</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderWhyMe() {
+            return `
+                <div class="fade-in max-w-4xl">
+                      <div class="mb-6 md:mb-8">
+                        <h2 class="text-xl md:text-2xl font-bold text-slate-800">কেন আমাকেই বেছে নেবেন?</h2>
+                        <p class="text-sm md:text-base text-slate-500">আপনার ছাত্র হিসেবে আমার কমিটমেন্ট</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-4 md:gap-6">
+                        <div class="bg-white p-5 md:p-6 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                            <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-xl mb-3 md:mb-4">
+                                <i class="ri-customer-service-2-fill"></i>
+                            </div>
+                            <h3 class="font-bold text-base md:text-lg text-slate-800 mb-2">বিক্রয় পরবর্তী সেবা (After Sales)</h3>
+                            <p class="text-slate-600 text-xs md:text-sm">
+                                কাজ শেষ মানেই সম্পর্ক শেষ নয়। অ্যাপ ডেলিভারির পরেও যদি ছোটখাটো কোনো সমস্যা পান, আমি ১ মাস পর্যন্ত কোনো চার্জ ছাড়াই তা ফিক্স করে দেবো।
+                            </p>
+                        </div>
+
+                        <div class="bg-white p-5 md:p-6 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                            <div class="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center text-xl mb-3 md:mb-4">
+                                <i class="ri-code-box-fill"></i>
+                            </div>
+                            <h3 class="font-bold text-base md:text-lg text-slate-800 mb-2">প্রফেশনাল ও ক্লিন কোড</h3>
+                            <p class="text-slate-600 text-xs md:text-sm">
+                                আমি আপনাদের থেকেই শিখেছি, তাই কাজের মানের ক্ষেত্রে কোনো আপোষ করবো না। কোড হবে একদম স্ট্যান্ডার্ড এবং ক্লিন।
+                            </p>
+                        </div>
+
+                        <div class="bg-white p-5 md:p-6 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                            <div class="w-10 h-10 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center text-xl mb-3 md:mb-4">
+                                <i class="ri-chat-smile-3-fill"></i>
+                            </div>
+                            <h3 class="font-bold text-base md:text-lg text-slate-800 mb-2">সহজ যোগাযোগ</h3>
+                            <p class="text-slate-600 text-xs md:text-sm">
+                                আমি টেকনিক্যাল সব কঠিন শব্দ ব্যবহার করে বিভ্রান্ত করবো না। যেকোনো প্রয়োজনে আমাকে সরাসরি WhatsApp এ পাবেন।
+                            </p>
+                        </div>
+
+                        <div class="bg-white p-5 md:p-6 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                             <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-xl mb-3 md:mb-4">
+                                <i class="ri-file-shield-fill"></i>
+                            </div>
+                            <h3 class="font-bold text-base md:text-lg text-slate-800 mb-2">বিশ্বাসযোগ্যতা</h3>
+                            <p class="text-slate-600 text-xs md:text-sm">
+                                প্রজেক্ট শেষ হওয়ার পর সোর্স কোড, ক্রেডেনশিয়াল এবং সব ফাইলের সম্পূর্ণ মালিকানা আপনার। আমি কোনো কিছুই নিজের কাছে রাখবো না।
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderContact() {
+            return `
+                <div class="fade-in max-w-2xl mx-auto text-center mt-10">
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-slate-100">
+                        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-6">
+                            <i class="ri-customer-service-fill"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2">সরাসরি যোগাযোগ করুন</h2>
+                        <p class="text-slate-500 mb-8">প্রজেক্ট সম্পর্কে যেকোনো প্রশ্ন থাকলে আমাকে কল বা মেসেজ করতে পারেন</p>
+                        
+                        <div class="space-y-4">
+                            <a href="https://api.whatsapp.com/message/UFG5LEN7H4XKK1?autoload=1&app_absent=0" target="_blank" class="flex items-center justify-center gap-3 w-full bg-[#25D366] text-white py-4 rounded-xl font-bold hover:opacity-90 transition-opacity">
+                                <i class="ri-whatsapp-line text-xl"></i> WhatsApp এ মেসেজ দিন
+                            </a>
+                            
+                            <a href="tel:01991642605" class="flex items-center justify-center gap-3 w-full bg-slate-100 text-slate-700 py-4 rounded-xl font-bold hover:bg-slate-200 transition-colors">
+                                <i class="ri-phone-line text-xl"></i> 01991642605 (Call)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- CHART CONFIG ---
+        function initChart() {
+            const ctx = document.getElementById('costChart');
+            if (!ctx) return;
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['অন্যান্য কোম্পানি', 'ফ্রিল্যান্সার', 'আমার অফার (Student Discount)'],
+                    datasets: [{
+                        label: 'প্রজেক্ট খরচ (টাকা)',
+                        data: [40000, 25000, 14500],
+                        backgroundColor: [
+                            'rgba(148, 163, 184, 0.5)',
+                            'rgba(148, 163, 184, 0.5)',
+                            'rgba(37, 99, 235, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgb(148, 163, 184)',
+                            'rgb(148, 163, 184)',
+                            'rgb(37, 99, 235)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { display: false }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
